@@ -4,9 +4,9 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Como usamos IA no Viver de IA — Dashboard AI Driven</title>
-<script src="https://code.highcharts.com/highcharts.js"></script>
-<script src="https://code.highcharts.com/modules/sunburst.js"></script>
-<script src="https://code.highcharts.com/modules/exporting.js"></script>
+<script src="vendor/highcharts/highcharts.js"></script>
+<script src="vendor/highcharts/modules/sunburst.js"></script>
+<script src="vendor/highcharts/modules/exporting.js"></script>
 <style>
   :root {
     --bg:        #0a1626;
@@ -58,7 +58,13 @@
   }
   .card h2 { margin: 0 0 4px; font-size: 18px; }
   .card .sub { color: var(--ink-soft); font-size: 13px; margin-bottom: 8px; }
+  .chart-wrap { position: relative; }
   #chart { width: 100%; height: 560px; }
+  .chart-center {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    font-weight: 800; font-size: 18px; color: #0a1626; letter-spacing: .01em;
+    pointer-events: none; text-align: center;
+  }
 
   /* legend / areas */
   .areas { display: flex; flex-direction: column; gap: 12px; }
@@ -115,7 +121,10 @@
     <div class="card">
       <h2>Roda de aplicação da IA</h2>
       <div class="sub">Clique em uma área para explorar os casos de uso.</div>
-      <div id="chart"></div>
+      <div class="chart-wrap">
+        <div id="chart"></div>
+        <div class="chart-center">AI Driven</div>
+      </div>
     </div>
 
     <div class="card">
@@ -174,35 +183,44 @@ Object.keys(data).forEach((area, i) => {
   });
 });
 
-Highcharts.setOptions({ lang: { contextButtonTitle: "Exportar" } });
-
-Highcharts.chart("chart", {
-  chart: { backgroundColor: "transparent", height: 560 },
-  title: { text: "" },
-  credits: { enabled: false },
-  series: [{
-    type: "sunburst",
-    data: points,
-    name: "Viver de IA",
-    allowDrillToNode: true,
-    cursor: "pointer",
-    borderColor: "#0a1626",
-    borderWidth: 2,
-    dataLabels: {
-      style: { fontSize: "12px", textOutline: "none", fontWeight: "600", color: "#0a1626" },
-      filter: { property: "innerArcLength", operator: ">", value: 16 }
-    },
-    levels: [
-      { level: 1, levelIsConstant: false,
-        dataLabels: { rotationMode: "circular", style: { color: "#fff", fontWeight: "800", fontSize: "14px" } } },
-      { level: 2, colorByPoint: false,
-        dataLabels: { rotationMode: "parallel", style: { color: "#fff", fontWeight: "700", fontSize: "13px" } } },
-      { level: 3, colorByPoint: false,
-        dataLabels: { rotationMode: "parallel" } }
-    ]
-  }],
-  tooltip: { headerFormat: "", pointFormat: "<b>{point.name}</b>" }
-});
+// Render sunburst — isolated so a chart failure never blocks the rest of the page
+try {
+  if (typeof Highcharts === "undefined") throw new Error("Highcharts não carregou");
+  Highcharts.setOptions({ lang: { contextButtonTitle: "Exportar" } });
+  Highcharts.chart("chart", {
+    chart: { backgroundColor: "transparent", height: 560 },
+    title: { text: "" },
+    credits: { enabled: false },
+    series: [{
+      type: "sunburst",
+      data: points,
+      name: "Viver de IA",
+      allowDrillToNode: true,
+      cursor: "pointer",
+      borderColor: "#0a1626",
+      borderWidth: 2,
+      dataLabels: {
+        style: { fontSize: "12px", textOutline: "none", fontWeight: "600", color: "#0a1626" },
+        filter: { property: "innerArcLength", operator: ">", value: 16 }
+      },
+      levels: [
+        { level: 1, levelIsConstant: false,
+          dataLabels: { rotationMode: "circular", style: { color: "#fff", fontWeight: "800", fontSize: "14px" } } },
+        { level: 2, colorByPoint: false,
+          dataLabels: { rotationMode: "parallel", style: { color: "#fff", fontWeight: "700", fontSize: "13px" } } },
+        { level: 3, colorByPoint: false,
+          dataLabels: { rotationMode: "parallel" } }
+      ]
+    }],
+    tooltip: { headerFormat: "", pointFormat: "<b>{point.name}</b>" }
+  });
+} catch (e) {
+  var cl = document.querySelector(".chart-center"); if (cl) cl.style.display = "none";
+  document.getElementById("chart").innerHTML =
+    '<div style="height:100%;display:flex;align-items:center;justify-content:center;' +
+    'text-align:center;color:#9fb3cc;padding:24px;">Não foi possível carregar o gráfico.<br>' +
+    'Veja as áreas e casos de uso ao lado. →</div>';
+}
 
 // Build areas list
 const areasEl = document.getElementById("areas");
