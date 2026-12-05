@@ -47,7 +47,7 @@ const mcpServers: MCPClientConfig[] = process.env.MCP_SERVER_URL
 const runtime = new CopilotRuntime({
   agents: {
     default: new BuiltInAgent({
-      model: process.env.COPILOT_MODEL ?? "anthropic/claude-sonnet-4-6",
+      model: process.env.COPILOT_MODEL ?? "anthropic/claude-opus-5-5",
       maxSteps: 8,
       prompt:
         "Você é o copiloto do mapa 'Como usamos IA'. Responda em português. " +
